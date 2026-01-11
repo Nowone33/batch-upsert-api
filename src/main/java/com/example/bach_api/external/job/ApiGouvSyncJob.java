@@ -34,7 +34,7 @@ public class ApiGouvSyncJob {
         logger.info("Retrieving all communes : {}", allCommunes.size());
 
 
-        /*long startTime = System.currentTimeMillis();
+        long startTime = System.currentTimeMillis();
         for (Commune commune : allCommunes) {
             try{
                 repository.save(commune);
@@ -44,12 +44,12 @@ public class ApiGouvSyncJob {
             }
         }
         long endTime = System.currentTimeMillis();
-        logger.info("Sync completed in {} ms", endTime - startTime);*/
+        logger.info("Sync completed in {} ms", endTime - startTime);
 
-        long startTime = System.currentTimeMillis();
+        /*long startTime = System.currentTimeMillis();
         repository.saveAll(allCommunes);
         long endTime = System.currentTimeMillis();
-        logger.info("Sync completed in {} ms", endTime - startTime);
+        logger.info("Sync completed in {} ms", endTime - startTime);*/
     }
 
 }

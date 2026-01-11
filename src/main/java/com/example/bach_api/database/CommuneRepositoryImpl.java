@@ -1,9 +1,10 @@
 package com.example.bach_api.database;
 
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import jakarta.transaction.Transactional;
 
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -11,91 +12,65 @@ import java.util.List;
 @Repository
 public class CommuneRepositoryImpl implements CommuneRepository{
 
-    @PersistenceContext
-    private EntityManager entityManager;
+    private final JdbcTemplate jdbcTemplate;
+    private final ObjectMapper objectMapper;
 
-    /*
-    * pour 35000 communes 54 secondes*/
-    @Override
-    @Transactional
-    public void save(Commune entity) {
-        entityManager.persist(entity);
-        entityManager.flush();
-        entityManager.clear();
+    public CommuneRepositoryImpl(JdbcTemplate jdbcTemplate, ObjectMapper objectMapper) {
+        this.jdbcTemplate = jdbcTemplate;
+        this.objectMapper = objectMapper;
     }
 
-    // batch Insert
-    /*Seulement 8 sec*/
-   /* @Override
-    @Transactional
-    public void saveAll(List<Commune> communes) {
-        int batchSize = 100;
-        for(int i = 0; i < communes.size(); i++) {
-            entityManager.persist(communes.get(i));
+    @Override
+    public void save(Commune commune) {
+        String sql = "insert into commune (code, nom, code_departement, siren, code_epci, code_region, codes_postaux, population) "+
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 
-            //On vide le cache Hibernate tous les 100 éléments
-            if(i % batchSize == 0 && i > 0) {
-                entityManager.flush();
-                entityManager.clear();
-            }
+
+        String codesPostauxJson;
+        try{
+            codesPostauxJson = objectMapper.writeValueAsString(commune.getCodesPostaux());
+        } catch (Exception e) {
+            codesPostauxJson = "[]";
         }
-        //Un dernier flush pour les éléments restants
-        entityManager.flush();
-        entityManager.clear();
-    }*/
 
-/*    POUR l'UPSERT -> Insert si non présent et modifie si ca a changé
-    cela prend 15 sec*/
-  /*  @Override
-    @Transactional
-    public void saveAll(List<Commune> communes) {
-        int batchSize = 100;
-        for (int i = 0; i < communes.size(); i++) {
-            entityManager.merge(communes.get(i));   // passe de persist à merge
-
-            //On vide le cache Hibernate tous les 100 éléments
-            if (i % batchSize == 0 && i > 0) {
-                entityManager.flush();
-                entityManager.clear();
-            }
-        }
-        //Un dernier flush pour les éléments restants
-        entityManager.flush();
-        entityManager.clear();
-    }*/
+        jdbcTemplate.update(sql,
+                commune.getCode(),
+                commune.getNom(),
+                commune.getCodeDepartement(),
+                commune.getSiren(),
+                commune.getCodeEpci(),
+                commune.getCodeRegion(),
+                codesPostauxJson,
+                commune.getPopulation()
+        );
+    }
 
     @Override
     @Transactional
     public void saveAll(List<Commune> communes) {
-        // On utilise du SQL natif pour l'UPSERT
-        String sql = "INSERT INTO commune (code, nom, code_departement, siren, code_epci, code_region, codes_postaux, population)" +
-                " VALUES (:code, :nom, :code_departement, :siren, :code_epci, :code_region, :codes_postaux, :population)" +
-                "ON DUPLICATE KEY UPDATE nom = VALUES(nom), "+
-                " code_departement = VALUES(code_departement),"+
-                " siren = VALUES(siren),"+
-                " code_epci = VALUES(code_epci),"+
-                " code_region = VALUES(code_region),"+
-                " codes_postaux = VALUES(codes_postaux),"+
-                " population = VALUES(population);";
+        String sql = "INSERT INTO commune (code, nom, code_departement, siren, code_epci, code_region, codes_postaux, population) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?) " +
+                "ON DUPLICATE KEY UPDATE " +
+                "nom = VALUES(nom), code_departement = VALUES(code_departement), siren = VALUES(siren), " +
+                "code_epci = VALUES(code_epci), code_region = VALUES(code_region), " +
+                "codes_postaux = VALUES(codes_postaux), population = VALUES(population)";
 
-        int batchSize = 100;
-        for(int i = 0; i < communes.size(); i++) {
-            Commune c  = communes.get(i);
-            entityManager.createNativeQuery(sql)
-                    .setParameter("code", c.getCode())
-                    .setParameter("nom", c.getNom())
-                    .setParameter("code_departement", c.getCodeDepartement())
-                    .setParameter("siren", c.getSiren())
-                    .setParameter("code_epci", c.getCodeEpci())
-                    .setParameter("code_region", c.getCodeRegion())
-                    .setParameter("codes_postaux", c.getCodesPostaux() )
-                    .setParameter("population", c.getPopulation())
-                    .executeUpdate();
+        jdbcTemplate.batchUpdate(sql, communes, 100, (ps, commune) -> {
+            ps.setString(1, commune.getCode());
+            ps.setString(2, commune.getNom());
+            ps.setString(3, commune.getCodeDepartement());
+            ps.setString(4, commune.getSiren());
+            ps.setString(5, commune.getCodeEpci());
+            ps.setString(6, commune.getCodeRegion());
 
-            if(i%batchSize == 0 && i > 0) {
-                entityManager.flush();
-                entityManager.clear();
+            // On transforme la List en String JSON (ex: ["75001", "75002"])
+            try {
+                ps.setString(7, objectMapper.writeValueAsString(commune.getCodesPostaux()));
+            } catch (Exception e) {
+                ps.setString(7, "[]");
             }
-        }
+
+            ps.setLong(8, commune.getPopulation());
+        });
     }
 }
