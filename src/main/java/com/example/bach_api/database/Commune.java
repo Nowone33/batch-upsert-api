@@ -20,7 +20,6 @@ public class Commune {
     private String siren;
     private String codeEpci;
     private String codeRegion;
-    @JdbcTypeCode(SqlTypes.JSON)
     private List<String> codesPostaux;
     private long population;
 
