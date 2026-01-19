@@ -29,17 +29,6 @@ public class Commune {
 
     protected Commune() {}
 
-    public Commune(String code, String nom, String codeDepartement, String siren, String codeEpci, String codeRegion, List<String> codesPostaux, long population) {
-        this.code = code;
-        this.nom = nom;
-        this.codeDepartement = codeDepartement;
-        this.siren = siren;
-        this.codeEpci = codeEpci;
-        this.codeRegion = codeRegion;
-        this.codesPostaux = codesPostaux;
-        this.population = population;
-    }
-
     public String getCode() {
         return code;
     }
