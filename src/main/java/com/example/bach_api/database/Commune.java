@@ -1,9 +1,9 @@
 package com.example.bach_api.database;
 
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 
 import java.util.List;
@@ -13,12 +13,17 @@ import java.util.List;
 public class Commune {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "com_seq")
+    @SequenceGenerator(name="com_seq", sequenceName = "com_seq")
+    private long id;
+    @Column(unique = true, nullable = false)
     private String code;
     private String nom;
     private String codeDepartement;
     private String siren;
     private String codeEpci;
     private String codeRegion;
+    @JdbcTypeCode(SqlTypes.JSON)
     private List<String> codesPostaux;
     private long population;
 
