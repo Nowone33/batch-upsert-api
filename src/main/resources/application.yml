@@ -9,8 +9,10 @@ spring:
   jpa:
     hibernate:
       ddl-auto: create
-      jdbc:
-        batch_size=100
+    properties:
+      hibernate:
+        jdbc:
+          batch_size: 100
 
 
 api:
