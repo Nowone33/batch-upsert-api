@@ -1,4 +1,4 @@
-package com.example.bach_api.external.config;
+package com.example.bach_api.infrastructure.external.config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 

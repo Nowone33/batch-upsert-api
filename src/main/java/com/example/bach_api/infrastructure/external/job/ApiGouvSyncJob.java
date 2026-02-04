@@ -1,7 +1,8 @@
-package com.example.bach_api.external.job;
+package com.example.bach_api.infrastructure.external.job;
 
-import com.example.bach_api.database.Commune;
-import com.example.bach_api.database.CommuneRepository;
+import com.example.bach_api.infrastructure.database.CommuneEntity;
+import com.example.bach_api.infrastructure.database.CommuneRepository;
+import com.example.bach_api.infrastructure.external.client.IGouvCommunesProvider;
 import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
@@ -37,18 +38,18 @@ public class ApiGouvSyncJob {
 
     @Transactional
     public void retrieveAndPersistCommunes(){
-        List<Commune> allCommunes = gouvCommunesProvider.getCommunes();
-        logger.info("Retrieving all communes : {}", allCommunes.size());
+        List<CommuneEntity> allCommuneEntities = gouvCommunesProvider.getCommunes();
+        logger.info("Retrieving all communes : {}", allCommuneEntities.size());
         long startTime = System.currentTimeMillis();
-        saveInBatches(allCommunes);
+        saveInBatches(allCommuneEntities);
         long endTime = System.currentTimeMillis();
         logger.info("Sync completed in {} ms", endTime - startTime);
     }
 
     @Transactional
-    public void saveInBatches(List<Commune> communes) {
-        for(int i = 0 ; i < communes.size() ; i++){
-            entityManager.persist(communes.get(i));
+    public void saveInBatches(List<CommuneEntity> communeEntities) {
+        for(int i = 0; i < communeEntities.size() ; i++){
+            entityManager.persist(communeEntities.get(i));
             if(i>0 && i % BATCH_SIZE == 0){
                 entityManager.flush();
                 entityManager.clear();

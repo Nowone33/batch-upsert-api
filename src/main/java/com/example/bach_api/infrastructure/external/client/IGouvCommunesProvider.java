@@ -1,6 +1,6 @@
-package com.example.bach_api.external.job;
+package com.example.bach_api.infrastructure.external.client;
 
-import com.example.bach_api.database.Commune;
+import com.example.bach_api.infrastructure.database.CommuneEntity;
 import org.springframework.web.service.annotation.GetExchange;
 import org.springframework.web.service.annotation.HttpExchange;
 
@@ -10,5 +10,5 @@ import java.util.List;
 public interface IGouvCommunesProvider {
 
     @GetExchange("/communes")
-    List<Commune> getCommunes();
+    List<CommuneEntity> getCommunes();
 }

@@ -1,4 +1,4 @@
-package com.example.bach_api.database;
+package com.example.bach_api.infrastructure.database;
 
 
 import jakarta.persistence.*;
@@ -10,11 +10,11 @@ import java.util.List;
 
 @Entity
 @Table
-public class Commune {
+public class CommuneEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "com_seq")
-    @SequenceGenerator(name="com_seq", sequenceName = "com_seq")
+    @SequenceGenerator(name="com_seq", sequenceName = "com_seq", allocationSize = 100)
     private long id;
     @Column(unique = true, nullable = false)
     private String code;
@@ -26,8 +26,6 @@ public class Commune {
     @JdbcTypeCode(SqlTypes.JSON)
     private List<String> codesPostaux;
     private long population;
-
-    protected Commune() {}
 
     public String getCode() {
         return code;

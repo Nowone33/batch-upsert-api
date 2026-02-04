@@ -1,6 +1,6 @@
-package com.example.bach_api.external.config;
+package com.example.bach_api.infrastructure.external.config;
 
-import com.example.bach_api.external.job.IGouvCommunesProvider;
+import com.example.bach_api.infrastructure.external.client.IGouvCommunesProvider;
 import org.springframework.boot.web.client.RestClientCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

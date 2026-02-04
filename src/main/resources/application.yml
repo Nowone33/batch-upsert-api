@@ -1,11 +1,12 @@
 spring:
   application:
     name: bach-api
+
   datasource:
-    url: jdbc:mysql://localhost:3306/batch-api?rewriteBatchedStatements=true
-    username: root
-    password:
-    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:postgresql://localhost:5432/batch-api?rewriteBatchedStatements=true
+    username: postgres
+    password: changeit
+    driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
       ddl-auto: create

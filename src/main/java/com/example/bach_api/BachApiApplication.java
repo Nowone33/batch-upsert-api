@@ -1,6 +1,6 @@
 package com.example.bach_api;
 
-import com.example.bach_api.external.config.ApiGouvProperties;
+import com.example.bach_api.infrastructure.external.config.ApiGouvProperties;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
